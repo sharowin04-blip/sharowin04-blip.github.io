@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuxumcha: informatika o‘yini</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#e8f0dc;--ink:#3a2a1c;--card:#fffaf0;--board:#d2b184;--well:#b89365;--line:#e6d5b0;--accent:#f4a62a;--ok:#2f9e5c;--bad:#d9534a;--soft:#f3ead2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17231d;--ink:#f3ead6;--card:#263329;--board:#7d6444;--well:#5d4830;--line:#3c4d40;--accent:#ffc547;--soft:#31413a}}
+:root[data-theme="dark"]{--bg:#17231d;--ink:#f3ead6;--card:#263329;--board:#7d6444;--well:#5d4830;--line:#3c4d40;--accent:#ffc547;--soft:#31413a}
+:root[data-stage="2"]{--bg:#cfe8f0;--ink:#13303b;--card:#f3fbfd;--board:#5fa8b8;--well:#3d8596;--line:#a6d3de;--accent:#ff7a59;--soft:#dff1f6}
+:root[data-stage="3"]{--bg:#1b1433;--ink:#f1e9ff;--card:#2a2150;--board:#4b3a8c;--well:#33276b;--line:#4a3d85;--accent:#ffd447;--soft:#352a66}
+body{transition:background-color .6s,color .6s}
+:root[data-stage="2"] body{background-image:radial-gradient(circle,rgba(255,255,255,.55) 2px,transparent 3px);background-size:38px 38px}
+:root[data-stage="3"] body{background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff 50%,transparent),radial-gradient(2px 2px at 40% 70%,#ffe9a8 50%,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff 50%,transparent);background-size:300px 300px}
+:root[data-stage="3"] h1{color:var(--accent)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.35}
+main{max-width:560px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:2.5rem;font-weight:700;margin:0;letter-spacing:-.5px}
+.sub{margin:0 0 16px;opacity:.8}
+.hud{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 16px;margin-bottom:14px}
+.big{font-size:2.6rem;font-weight:700;line-height:1;color:var(--accent)}
+.big small{font-size:1rem;color:var(--ink);opacity:.7;font-weight:500}
+.slots{display:flex;gap:4px;font-size:1.6rem}
+.slots span{filter:grayscale(1);opacity:.45;transition:.3s}
+.slots span.on{filter:none;opacity:1;transform:scale(1.15)}
+.goal{font-size:.9rem;opacity:.8;margin:-6px 0 14px;text-align:center}
+.tray{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--board);padding:10px;border-radius:20px;box-shadow:0 7px 0 rgba(0,0,0,.2)}
+.cell{background:var(--well);border-radius:14px 14px 50% 50%/14px 14px 38% 38%;padding:7px 4px 9px;box-shadow:inset 0 3px 6px rgba(0,0,0,.28)}
+.cup{position:relative;display:block;width:100%;aspect-ratio:3/4;border:0;background:none;padding:0;cursor:pointer;font-family:inherit;transition:transform .15s}
+.cup:hover:not(:disabled){transform:translateY(-4px)}
+.cup:disabled{cursor:default}
+.cup:focus-visible,.opt:focus-visible,.btn:focus-visible,#nm:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.half{position:absolute;inset:0;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;transition:transform .55s cubic-bezier(.2,.8,.3,1.2),opacity .55s;
+background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.8) 0 6%,transparent 7%),radial-gradient(circle at 62% 60%,rgba(0,0,0,.15) 0 2%,transparent 2.6%),radial-gradient(circle at 40% 74%,rgba(0,0,0,.12) 0 1.6%,transparent 2.2%),radial-gradient(circle at 72% 36%,rgba(0,0,0,.1) 0 1.5%,transparent 2.1%),radial-gradient(circle at 72% 85%,rgba(0,0,0,.2),transparent 60%),linear-gradient(var(--c),var(--c))}
+.top{z-index:3;clip-path:polygon(-5% -5%,105% -5%,105% 52%,88% 44%,75% 56%,62% 44%,50% 56%,38% 44%,25% 56%,12% 44%,-5% 52%)}
+.bot{z-index:2;clip-path:polygon(-5% 52%,12% 44%,25% 56%,38% 44%,50% 56%,62% 44%,75% 56%,88% 44%,105% 52%,105% 105%,-5% 105%)}
+.num{position:absolute;z-index:4;left:0;right:0;top:36%;text-align:center;font-weight:700;font-size:1.15rem;color:rgba(58,42,28,.75)}
+.chick{position:absolute;z-index:1;left:0;right:0;bottom:34%;text-align:center;font-size:clamp(1.3rem,6.5vw,2.1rem);line-height:1;transform:scale(0);transition:transform .45s .2s cubic-bezier(.2,.9,.3,1.5)}
+.cup.open .top{transform:translate(-18%,-80%) rotate(-32deg);opacity:.85}
+.cup.open .chick{transform:scale(1) translateY(-18%)}
+.cup.open .num{display:none}
+.cup.wob{animation:wob .45s}
+@keyframes wob{25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
+.overlay{position:fixed;inset:0;background:rgba(20,14,6,.55);display:none;align-items:flex-end;justify-content:center;padding:0 10px env(safe-area-inset-bottom,0px);z-index:20}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:560px;background:var(--card);border-radius:26px 26px 0 0;padding:20px 18px 22px;border:2px solid var(--line);border-bottom:0;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.cnt{font-size:.9rem;opacity:.7;margin:0 0 4px}
+.q{font-size:1.35rem;font-weight:600;margin:0 0 14px;line-height:1.25}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:500 1.1rem "Fredoka",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:9px;cursor:pointer}
+.opt i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.95rem}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.ok i,.opt.bad i{color:var(--ink)}
+.msg{min-height:1.5em;font-weight:600;margin:2px 0 8px}
+.btn{font:600 1.1rem "Fredoka",system-ui,sans-serif;background:var(--accent);color:#3a2a1c;border:0;border-radius:16px;padding:11px 24px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.end{text-align:center;display:none;margin-top:20px;padding:20px 16px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
+.end.on{display:block}
+.end h2{margin:0 0 4px;font-size:1.8rem}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.btn.small{font-size:.9rem;padding:8px 14px;box-shadow:none;background:var(--soft);border:2px solid var(--line);color:var(--ink);margin-top:6px}
+#certBox{margin:12px 0}
+#nm{font:500 1.1rem "Fredoka",system-ui,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);width:100%;max-width:260px;margin:4px 6px 10px 0}
+.cert{margin:16px 0;padding:8px;background:#fffdf4;color:#3a2a1c;border:5px double #c9962b;border-radius:10px;font-family:Georgia,"Times New Roman",serif}
+.cin{border:2px solid #e3c36a;padding:20px 12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ct{font-size:2.1rem;font-weight:700;color:#b07a10;letter-spacing:1px}
+.cn{font-size:1.9rem;font-style:italic;border-bottom:2px solid #c9962b;padding:0 18px;word-break:break-word}
+.cd{font-size:.9rem;opacity:.75}
+.cf{position:fixed;top:-2rem;font-size:1.5rem;pointer-events:none;z-index:30;animation:fall 3.2s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.cup.wob,.sheet{animation:none}.half,.chick,.slots span{transition:none}}
+@media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:absolute;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hdr">
+    <div><h1>Tuxumcha</h1><p class="cnt" id="rd"></p></div>
+    <button class="btn small" id="reset">Boshidan boshlash</button>
+  </div>
+  <p class="sub">Tuxumchani bos, savolga javob ber. To‘g‘ri javob uchun 10 ball.</p>
+  <div class="hud">
+    <div class="big"><span id="sc">0</span> <small>/ 50 ball</small></div>
+    <div class="slots" id="slots" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><span>🥚</span><span>🥚</span><span>🥚</span><span>🥚</span><span>🥚</span></div>
+  </div>
+  <div class="goal" id="goal">Maqsad: 5 ta jo‘ja ochish, ya’ni 50 ball</div>
+  <div class="tray" id="grid"></div>
+  <div class="end" id="end">
+    <h2 id="endT"></h2>
+    <p id="endP"></p>
+    <div id="certBox" style="display:none">
+      <label for="nm">Sertifikat uchun ismingni yoz:</label><br>
+      <input id="nm" maxlength="40" autocomplete="name">
+      <button class="btn" id="mk">Sertifikat olish</button>
+    </div>
+    <div class="cert" id="cert" style="display:none">
+      <div class="cin">
+        <div class="ct">SERTIFIKAT</div>
+        <div>Ushbu sertifikat egasi</div>
+        <div class="cn" id="cName"></div>
+        <div>“Tuxumcha” informatika o‘yinining <b id="cStage"></b> <b id="cScore"></b> ball yig‘ib, maqsadga erishgani uchun beriladi.</div>
+        <div class="cd" id="cDate"></div>
+        <div style="font-size:2.2rem">🏅</div>
+      </div>
+    </div>
+    <button class="btn" id="pr" style="display:none;margin-bottom:10px">Chop etish</button>
+    <br>
+    <button class="btn" id="again">Davom etish</button>
+    <br>
+    <button class="btn small" id="reset2" style="margin-top:14px">O‘yinni boshidan boshlash</button>
+  </div>
+</main>
+<div class="overlay" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="qt">
+    <p class="cnt" id="cnt"></p>
+    <p class="q" id="qt"></p>
+    <div id="opts"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <button class="btn" id="next" style="display:none">Davom etish</button>
+  </div>
+</div>
+<script>
+var Q=[
+["Kompyuterning “miyasi” deb qaysi qurilmaga aytiladi?","Protsessor",["Sichqoncha","Monitor"]],
+["Matn kiritish uchun qaysi qurilma ishlatiladi?","Klaviatura",["Printer","Monitor"]],
+["Tasvirni ekranda ko‘rsatadigan qurilma qaysi?","Monitor",["Klaviatura","Skaner"]],
+["Qog‘ozga chop etadigan qurilma qaysi?","Printer",["Sichqoncha","Dinamik"]],
+["1 bayt necha bitga teng?","8",["2","10"]],
+["Internet orqali xat yuborish xizmati qaysi?","Elektron pochta",["Printer","Skaner"]],
+["Fayl nomidagi .txt nimani bildiradi?","Matn faylini",["Rasmni","Musiqani"]],
+["Ma’lumotlarni doimiy saqlaydigan qurilma qaysi?","Qattiq disk",["Monitor","Sichqoncha"]],
+["Ctrl + C tugmalari nima qiladi?","Nusxa oladi",["Faylni o‘chiradi","Dasturni yopadi"]],
+["Chrome va Firefox nima?","Brauzer",["Antivirus","O‘yin"]]
+];
+Q=Q.concat([
+["Kompyuterni yoqish uchun qaysi tugma bosiladi?","Quvvat (Power) tugmasi",["Enter","Esc"]],
+["Fayllarni olib yuradigan kichik USB qurilma nomi?","Fleshka",["Dinamik","Mikrofon"]],
+["Tovush chiqaradigan qurilma qaysi?","Dinamik",["Skaner","Sichqoncha"]],
+["Ovoz yozish uchun qaysi qurilma kerak?","Mikrofon",["Printer","Monitor"]],
+["Qog‘ozdagi rasmni kompyuterga o‘tkazadigan qurilma?","Skaner",["Printer","Dinamik"]],
+["Ctrl + V tugmalari nima qiladi?","Nusxani joylashtiradi",["Nusxa oladi","Faylni saqlaydi"]],
+["Ctrl + S tugmalari nima qiladi?","Faylni saqlaydi",["Faylni chop etadi","Dasturni yopadi"]],
+["Caps Lock tugmasi nima qiladi?","Bosh harflarda yozdiradi",["Tovushni o‘chiradi","Faylni o‘chiradi"]],
+["Kompyuterni virusdan himoya qiladigan dastur?","Antivirus",["Brauzer","Matn muharriri"]],
+["Matn yozish uchun qaysi dastur mos?","Word",["Paint","Antivirus"]],
+["Rasm chizish uchun qaysi dastur mos?","Paint",["Word","Excel"]],
+["Jadval bilan ishlash uchun qaysi dastur mos?","Excel",["Paint","Antivirus"]],
+["1 kilobayt taxminan necha bayt?","1024",["100","10"]],
+["Windows qanday dastur?","Operatsion tizim",["Antivirus","O‘yin"]],
+["Ma’lumot kiritish qurilmasi qaysi?","Sichqoncha",["Monitor","Printer"]],
+["Ma’lumot chiqarish qurilmasi qaysi?","Printer",["Klaviatura","Skaner"]],
+["Fayl nomidagi .jpg nimani bildiradi?","Rasm",["Matn","Musiqa"]],
+["Fayl nomidagi .mp3 nimani bildiradi?","Musiqa",["Rasm","Jadval"]],
+["Kompyuter ma’lumotni qaysi raqamlar bilan yozadi?","0 va 1",["1 va 2","0 dan 9 gacha"]],
+["Google nima?","Qidiruv tizimi",["Klaviatura turi","Printer turi"]]
+]);
+var M=[
+["1 megabayt necha kilobayt?","1024",["512","100"]],
+["RAM qisqartmasi qanday xotirani bildiradi?","Operativ xotira",["Doimiy xotira","Video xotira"]],
+["Veb-sahifalar qaysi belgilash tilida yoziladi?","HTML",["Excel","Paint"]],
+["Fayl nomidagi .docx nimani bildiradi?","Word hujjatini",["Rasmni","Videoni"]],
+["Belgilarni orqaga qarab o‘chiradigan tugma?","Backspace",["Tab","Shift"]],
+["Ikkilik 101 o‘nlik tizimda nechaga teng?","5",["3","6"]],
+["Papka (katalog) nima uchun kerak?","Fayllarni guruhlash uchun",["Virusni o‘chirish uchun","Tovush yozish uchun"]],
+["Wi-Fi nima?","Simsiz tarmoq",["Antivirus","Qattiq disk"]],
+["Rasmning eng kichik nuqtasi nima deyiladi?","Piksel",["Bayt","Bit"]],
+["Ctrl + Z tugmalari nima qiladi?","Oxirgi amalni bekor qiladi",["Nusxa oladi","Faylni saqlaydi"]],
+["URL nima?","Sayt manzili",["Virus turi","Printer turi"]],
+["Parol nima uchun kerak?","Ma’lumotni himoya qilish uchun",["Tezlikni oshirish uchun","Ekranni yoritish uchun"]],
+["Bit nima?","Eng kichik axborot birligi",["Dastur turi","Katta fayl"]],
+["Spam nima?","Keraksiz xabarlar",["Antivirus","Brauzer"]]
+];
+var H=[
+["1 gigabayt necha megabayt?","1024",["512","100"]],
+["Ikkilik 1010 o‘nlik tizimda nechaga teng?","10",["8","12"]],
+["O‘nlik 7 soni ikkilik tizimda qanday yoziladi?","111",["101","110"]],
+["Algoritm nima?","Amallarning aniq ketma-ketligi",["Dastur turi","Kompyuter qismi"]],
+["Qaysi biri dasturlash tili?","Python",["Windows","Chrome"]],
+["CPU nimani bildiradi?","Markaziy protsessor",["Operativ xotira","Qattiq disk"]],
+["IP-manzil nima?","Tarmoqdagi qurilma manzili",["Parol","Fayl nomi"]],
+["Fishing (phishing) nima?","Aldov orqali ma’lumot o‘g‘irlash",["Faylni siqish","Rasm chizish"]],
+["Arxivlash nima?","Faylni siqib hajmini kamaytirish",["Faylni o‘chirish","Faylni chop etish"]],
+["Odatda qaysi fayl eng katta hajmga ega?","Video",["Oddiy matn","Kichik belgi"]],
+["Dasturlashda tsikl nima qiladi?","Amalni takrorlaydi",["Xatoni o‘chiradi","Faylni saqlaydi"]],
+["Ma’lumotlar bazasi nima?","Tartibli saqlanadigan ma’lumotlar to‘plami",["Virus turi","Printer dasturi"]],
+["RAM qanday xotira?","Vaqtinchalik tezkor xotira",["Doimiy xotira","Tashqi xotira"]],
+["Bulutli saqlash nima?","Ma’lumotni internetdagi serverda saqlash",["Fleshkada saqlash","Qog‘ozga yozish"]],
+["HTTPS dagi S harfi nimani bildiradi?","Xavfsizlik",["Tezlik","Sayt"]]
+];
+var BANK=[Q,M,H],LV=["oson","o‘rtacha","qiyin"];
+var COLORS=["#f7e3c8","#f4c9b8","#cfe6d2","#cdddf0","#e6d4ee","#f8ddb0","#d9ebd0","#f3cbd8","#fbe9a8","#c9e4e8"];
+var score,done,cur,locked,stage=1,lastWin=false;
+var $=function(i){return document.getElementById(i)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function build(){
+  score=0;done=0;
+  var order=shuffle(BANK[stage-1].slice()).slice(0,10);
+  $("rd").textContent=stage+"-bosqich, "+LV[stage-1]+" savollar";
+  document.documentElement.setAttribute("data-stage",stage);
+  var g=$("grid");g.innerHTML="";
+  order.forEach(function(qi,n){
+    var c=document.createElement("div");c.className="cell";
+    c.innerHTML='<button class="cup" style="--c:'+COLORS[n]+'" aria-label="'+(n+1)+'-tuxumcha"><span class="chick"></span><span class="half bot"></span><span class="half top"></span><span class="num">'+(n+1)+'</span></button>';
+    var b=c.firstChild;b.onclick=function(){open(b,qi)};
+    g.appendChild(c);
+  });
+  $("end").classList.remove("on");
+  upd();
+}
+function upd(){
+  $("sc").textContent=score;
+  var s=$("slots");s.setAttribute("aria-valuenow",score);
+  Array.prototype.forEach.call(s.children,function(x,i){var on=i<score/10;x.className=on?"on":"";x.textContent=on?"🐥":"🥚"});
+  $("goal").textContent=score>=50?"Maqsadga erishding! 🎉":"Maqsad: 5 ta jo‘ja ochish, ya’ni 50 ball";
+}
+function open(b,qi){
+  b.classList.add("wob");
+  setTimeout(function(){
+    b.classList.remove("wob");
+    cur={b:b,q:qi};locked=false;
+    $("cnt").textContent="Savol "+(done+1)+" / 10";
+    $("qt").textContent=cur.q[0];
+    $("msg").textContent="";$("next").style.display="none";$("next").textContent="Davom etish";
+    var o=$("opts");o.innerHTML="";
+    shuffle([cur.q[1]].concat(cur.q[2])).forEach(function(t,i){
+      var x=document.createElement("button");x.className="opt";
+      x.innerHTML="<i>"+"ABC".charAt(i)+"</i>";
+      x.appendChild(document.createTextNode(t));x.dataset.t=t;
+      x.onclick=function(){answer(x,t)};
+      o.appendChild(x);
+    });
+    $("ov").classList.add("on");
+    o.firstChild.focus();
+  },420);
+}
+function answer(x,t){
+  if(locked)return;locked=true;
+  var right=t===cur.q[1];
+  Array.prototype.forEach.call($("opts").children,function(c){if(c.dataset.t===cur.q[1])c.classList.add("ok")});
+  var ch=cur.b.querySelector(".chick");
+  if(right){score+=10;$("msg").textContent="To‘g‘ri! +10 ball";ch.textContent="🐥"}
+  else{x.classList.add("bad");$("msg").textContent="Noto‘g‘ri. To‘g‘ri javob yashil rangda.";ch.textContent="🍳"}
+  cur.b.classList.add("open");cur.b.disabled=true;done++;upd();
+  $("next").textContent=score>=50?(stage<3?"Keyingi bosqichga o‘tish":"Yakunlash"):"Davom etish";
+  $("next").style.display="inline-block";$("next").focus();
+}
+$("next").onclick=function(){
+  $("ov").classList.remove("on");
+  if(done===10||score>=50)finish();
+};
+function confetti(){
+  var e=["🐥","⭐","🎉","🥚","🐣"];
+  for(var i=0;i<30;i++){
+    var s=document.createElement("span");s.className="cf";s.textContent=e[i%e.length];
+    s.style.left=Math.random()*96+"vw";s.style.animationDelay=Math.random()*1.2+"s";
+    document.body.appendChild(s);
+    setTimeout(function(n){return function(){n.remove()}}(s),4800);
+  }
+}
+function finish(){
+  var win=score>=50;
+  lastWin=win;
+  $("endT").textContent=win?(stage<3?"G‘alaba! "+score+" ball":"Tabriklaymiz! 3 bosqich ham tugadi"):"Natija: "+score+" ball";
+  $("endP").textContent=win?(stage<3?"Maqsad bajarildi. Keyingi bosqichda savollar qiyinroq bo‘ladi.":"Hamma bosqichlardan o‘tding, ofarin!"):"50 ballga yetmading. Yana urinib ko‘r!";
+  $("certBox").style.display=win?"block":"none";
+  $("cert").style.display="none";$("pr").style.display="none";$("nm").value="";
+  $("end").classList.add("on");
+  $("end").scrollIntoView({behavior:"smooth",block:"center"});
+  $("again").textContent=win?(stage<3?"Keyingi bosqich: "+(stage+1)+"-bosqich":"Yangi o‘yin"):"Shu bosqichni qayta urinish";
+  if(win)confetti();
+}
+function go(){build();window.scrollTo({top:0,behavior:"smooth"})}
+$("again").onclick=function(){if(lastWin)stage=stage<3?stage+1:1;go()};
+$("reset").onclick=$("reset2").onclick=function(){stage=1;$("ov").classList.remove("on");go()};
+$("mk").onclick=function(){
+  var n=$("nm").value.trim();
+  if(!n){$("nm").focus();return}
+  var d=new Date(),p=function(x){return(x<10?"0":"")+x};
+  $("cName").textContent=n;$("cScore").textContent=score;$("cStage").textContent=stage+"-bosqichida";
+  $("cDate").textContent=p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear();
+  $("certBox").style.display="none";
+  $("cert").style.display="block";$("pr").style.display="inline-block";
+  $("cert").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("pr").onclick=function(){try{window.print()}catch(e){}};
+build();
+</script>
+</body>
+</html>
